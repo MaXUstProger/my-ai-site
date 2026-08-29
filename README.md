@@ -1,36 +1,78 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# NeuroSite
 
-## Getting Started
+NeuroSite — учебный AI SaaS-сервис, который мы разрабатываем на Next.js. Цель проекта — создать полноценное веб-приложение с AI-инструментами и одновременно изучить современную веб-разработку на практике.
 
-First, run the development server:
+## О проекте
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+Проект находится в активной разработке. Сейчас реализована первая версия главной страницы.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+В дальнейшем планируется добавить:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- регистрацию и авторизацию;
+- личный кабинет;
+- AI-чат;
+- генерацию контента;
+- историю запросов;
+- профиль пользователя;
+- тарифы;
+- подключение AI API;
+- базу данных;
+- публикацию приложения.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Перечисленные функции входят в планы развития проекта и пока не реализованы.
 
-## Learn More
+## Технологии
 
-To learn more about Next.js, take a look at the following resources:
+Сейчас в проекте используются:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- [Next.js](https://nextjs.org/docs) — React-фреймворк для создания веб-приложений;
+- [React](https://react.dev/) — библиотека для разработки пользовательских интерфейсов;
+- [TypeScript](https://www.typescriptlang.org/docs/) — типизированное расширение JavaScript;
+- [Tailwind CSS](https://tailwindcss.com/docs) — CSS-фреймворк для стилизации интерфейса;
+- [Node.js](https://nodejs.org/) — среда выполнения JavaScript и основа инструментов разработки;
+- [Git](https://git-scm.com/) и [GitHub](https://github.com/) — контроль версий и хранение репозитория.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Запуск проекта локально
 
-## Deploy on Vercel
+1. Клонируйте репозиторий:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+   ```bash
+   git clone <URL-репозитория>
+   ```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+2. Перейдите в папку проекта:
+
+   ```bash
+   cd my-ai-site
+   ```
+
+3. Установите зависимости:
+
+   ```bash
+   npm install
+   ```
+
+4. Запустите сервер разработки:
+
+   ```bash
+   npm run dev
+   ```
+
+5. Откройте [http://localhost:3000](http://localhost:3000) в браузере.
+
+## Структура проекта
+
+- `app/` — основная папка приложения с маршрутами, страницами и общими стилями.
+- `app/page.tsx` — главная страница NeuroSite, доступная по адресу `/`.
+- `app/layout.tsx` — корневая оболочка страниц с общей HTML-структурой и метаданными.
+- `app/globals.css` — глобальные CSS-стили и подключение Tailwind CSS.
+- `public/` — статические файлы, доступные напрямую из браузера, например изображения и иконки.
+- `package.json` — сведения о проекте, npm-команды и список используемых зависимостей.
+
+## Статус проекта
+
+NeuroSite находится в разработке и создаётся поэтапно. Новые возможности будут добавляться по мере изучения и реализации соответствующих частей приложения.
+
+## Автор
+
+Макс Устинов
