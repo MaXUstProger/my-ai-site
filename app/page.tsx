@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 const features = [
   {
     title: "AI-чат",
@@ -45,9 +47,9 @@ export default function Home() {
               <a className="transition-colors hover:text-white" href="#how-it-works">Как это работает</a>
               <a className="transition-colors hover:text-white" href="#pricing">Тарифы</a>
             </div>
-            <a href="#login" className="rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-sm font-semibold transition-colors hover:border-white/25 hover:bg-white/10">
+            <Link href="/login" className="rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-sm font-semibold transition-colors hover:border-white/25 hover:bg-white/10">
               Войти
-            </a>
+            </Link>
           </div>
         </nav>
       </header>
@@ -72,9 +74,9 @@ export default function Home() {
               NeuroSite помогает находить идеи, создавать качественный контент и решать повседневные задачи быстрее — в одном удобном пространстве.
             </p>
             <div className="mt-10 flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row">
-              <a href="#login" className="rounded-xl bg-violet-500 px-6 py-3.5 text-sm font-semibold shadow-lg shadow-violet-500/20 transition-colors hover:bg-violet-400">
+              <Link href="/register" className="rounded-xl bg-violet-500 px-6 py-3.5 text-sm font-semibold shadow-lg shadow-violet-500/20 transition-colors hover:bg-violet-400">
                 Начать бесплатно
-              </a>
+              </Link>
               <a href="#features" className="rounded-xl border border-white/15 bg-white/5 px-6 py-3.5 text-sm font-semibold transition-colors hover:border-white/25 hover:bg-white/10">
                 Узнать больше
               </a>
