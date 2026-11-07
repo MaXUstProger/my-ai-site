@@ -1,4 +1,9 @@
 import Link from "next/link";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+
+import { LogoutButton } from "@/components/logout-button";
+import { auth } from "@/lib/auth";
 
 const tools = [
   { title: "AI-чат", description: "Задавайте вопросы и работайте над идеями вместе с AI.", href: "/chat", status: "Открыть чат" },
@@ -6,13 +11,21 @@ const tools = [
   { title: "История запросов", description: "Возвращайтесь к предыдущим диалогам и результатам.", status: "Скоро" },
 ];
 
-export default function DashboardPage() {
+export default async function DashboardPage() {
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  });
+
+  if (!session) {
+    redirect("/login");
+  }
+
   return (
     <div className="min-h-screen bg-zinc-950 font-sans text-white">
       <header className="border-b border-white/10">
         <nav className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5 sm:px-8 lg:px-10" aria-label="Навигация личного кабинета">
           <Link href="/" className="text-xl font-bold tracking-tight transition-colors hover:text-violet-300">Neuro<span className="text-violet-400">Site</span></Link>
-          <Link href="/login" className="text-sm text-zinc-400 transition-colors hover:text-white">Выйти</Link>
+          <LogoutButton />
         </nav>
       </header>
 
