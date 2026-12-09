@@ -134,7 +134,7 @@ export async function POST(request: Request) {
         .filter((item): item is ChatMessage => isChatRole(item.role));
     }
 
-    const apiKey = process.env.OPENROUTER_API_KEY;
+    const apiKey = process.env.OPENROUTER_API_KEY?.trim();
 
     if (!apiKey) {
       return Response.json(
@@ -143,26 +143,51 @@ export async function POST(request: Request) {
       );
     }
 
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), OPENROUTER_TIMEOUT_MS);
-    let openRouterResponse: Response;
+    const model = process.env.OPENROUTER_MODEL?.trim() || "openrouter/free";
+    if (model !== "openrouter/free" && !/^[\w.-]+\/[\w.-]+:free$/.test(model)) {
+      return Response.json(
+        { error: "В настройках сервера должна быть выбрана бесплатная модель OpenRouter." },
+        { status: 500 },
+      );
+    }
+
+    const signal = AbortSignal.timeout(OPENROUTER_TIMEOUT_MS);
+    let openRouterData: unknown;
 
     try {
-      openRouterResponse = await fetch(OPENROUTER_URL, {
+      const openRouterResponse = await fetch(OPENROUTER_URL, {
         method: "POST",
+        redirect: "error",
         headers: {
           Authorization: `Bearer ${apiKey}`,
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          model: process.env.OPENROUTER_MODEL || "openrouter/free",
+          model,
           messages: [...history, { role: "user", content: message }],
           max_tokens: 1024,
+          provider: { max_price: { prompt: 0, completion: 0, request: 0 } },
         }),
-        signal: controller.signal,
+        signal,
       });
+
+      if (openRouterResponse.status === 429) {
+        return Response.json(
+          { error: "Лимит бесплатных запросов исчерпан. Попробуйте позже." },
+          { status: 429 },
+        );
+      }
+
+      if (!openRouterResponse.ok) {
+        return Response.json(
+          { error: "Сервис AI вернул ошибку." },
+          { status: 502 },
+        );
+      }
+
+      openRouterData = await openRouterResponse.json();
     } catch (error) {
-      if (error instanceof Error && error.name === "AbortError") {
+      if (signal.aborted) {
         return Response.json(
           { error: "Сервис AI не ответил вовремя." },
           { status: 504 },
@@ -170,27 +195,11 @@ export async function POST(request: Request) {
       }
 
       return Response.json(
-        { error: "Не удалось получить ответ от сервиса AI." },
-        { status: 502 },
-      );
-    } finally {
-      clearTimeout(timeout);
-    }
-
-    if (!openRouterResponse.ok) {
-      return Response.json(
-        { error: "Сервис AI вернул ошибку." },
-        { status: 502 },
-      );
-    }
-
-    let openRouterData: unknown;
-
-    try {
-      openRouterData = await openRouterResponse.json();
-    } catch {
-      return Response.json(
-        { error: "Сервис AI вернул некорректный ответ." },
+        {
+          error: error instanceof SyntaxError
+            ? "Сервис AI вернул некорректный ответ."
+            : "Не удалось получить ответ от сервиса AI.",
+        },
         { status: 502 },
       );
     }
@@ -241,15 +250,11 @@ export async function POST(request: Request) {
       conversationId: savedConversationId,
       reply,
     });
-  } catch (error) {
-  console.error(
-    "[API /api/chat] Ошибка:",
-    error instanceof Error ? error.message : "Неизвестная ошибка",
-  );
-
-  return Response.json(
-    { error: "Внутренняя ошибка сервера." },
-    { status: 500 },
-  );
+  } catch {
+    console.error("[API /api/chat] Внутренняя ошибка сервера.");
+    return Response.json(
+      { error: "Внутренняя ошибка сервера." },
+      { status: 500 },
+    );
   }
 }

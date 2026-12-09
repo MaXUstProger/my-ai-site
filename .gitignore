@@ -23,15 +23,54 @@
 # misc
 .DS_Store
 *.pem
+*.key
+*.p12
+*.pfx
+*.tmp
+*.temp
+*.bak
+*.swp
+*~
+/.tmp/
+/tmp/
+/temp/
 
 # debug
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
+*.log
+*.log.*
+/logs/
 
-# env files (can opt-in for committing if needed)
+# Local credentials and public templates
 .env*
+!/.env.example
+!/.env.local.example
+/.npmrc
+
+# Local agent test output and database backups
+/test-output/
+/backups/
+/dumps/
+*.dump
+*.dump.*
+*.sql
+*.sql.*
+*.pgdump
+*.backup
+*.backup.*
+*.zip
+*.7z
+*.rar
+*.tar
+*.tgz
+*.gz
+*.xz
+*.bz2
+/.codex/
+!/prisma/migrations/**/migration.sql
 
 # vercel
 .vercel
@@ -43,6 +82,9 @@ next-env.d.ts
 /app/generated/prisma
 
 # AI tool skills
+AGENTS.md
+CLAUDE.md
+skills-lock.json
 .agents/
 .claude/
 .windsurf/

@@ -13,9 +13,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "NeuroSite — AI-платформа для ваших идей",
+  title: "NeuroSite — AI-чат с историей диалогов",
   description:
-    "Создавайте контент, общайтесь с AI и сохраняйте историю запросов в NeuroSite.",
+    "Общайтесь с AI-помощником и возвращайтесь к сохранённым диалогам в NeuroSite.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

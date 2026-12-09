@@ -1,7 +1,7 @@
 process.loadEnvFile(".env.local");
 
-const apiKey = process.env.OPENROUTER_API_KEY;
-const model = process.env.OPENROUTER_MODEL || "openrouter/free";
+const apiKey = process.env.OPENROUTER_API_KEY?.trim();
+const model = process.env.OPENROUTER_MODEL?.trim() || "openrouter/free";
 
 if (!apiKey) {
   throw new Error(
@@ -9,10 +9,15 @@ if (!apiKey) {
   );
 }
 
+if (model !== "openrouter/free" && !/^[\w.-]+\/[\w.-]+:free$/.test(model)) {
+  throw new Error("Выберите openrouter/free или модель с суффиксом :free.");
+}
+
 const response = await fetch(
   "https://openrouter.ai/api/v1/chat/completions",
   {
     method: "POST",
+    redirect: "error",
     headers: {
       Authorization: `Bearer ${apiKey}`,
       "Content-Type": "application/json",
@@ -26,42 +31,39 @@ const response = await fetch(
         },
       ],
       max_tokens: 256,
+      provider: { max_price: { prompt: 0, completion: 0, request: 0 } },
     }),
+    signal: AbortSignal.timeout(30_000),
   },
 );
 
-console.log(`HTTP-статус: ${response.status} ${response.statusText}`);
-
-const responseText = await response.text();
-let responseData;
-
-try {
-  responseData = JSON.parse(responseText);
-} catch {
-  responseData = null;
-}
+console.log(`HTTP-статус: ${response.status}`);
 
 if (!response.ok) {
-  const errorMessage =
-    responseData?.error?.message || responseText || "Неизвестная ошибка OpenRouter.";
-
-  throw new Error(`Ошибка OpenRouter: ${errorMessage}`);
+  throw new Error(`OpenRouter вернул HTTP ${response.status}.`);
 }
+
+const responseData = await response.json().catch(() => {
+  throw new Error("Не удалось прочитать JSON-ответ OpenRouter.");
+});
 
 const choice = responseData?.choices?.[0];
 const answer = choice?.message?.content;
 
-console.log("Модель:", responseData?.model ?? "Не указана");
-console.log("Причина завершения:", choice?.finish_reason ?? "Не указана");
+const safeText = (value) => typeof value === "string"
+  ? value.replaceAll(apiKey, "[скрыто]")
+  : "Не указано";
+console.log("Модель:", safeText(responseData?.model));
+console.log("Причина завершения:", safeText(choice?.finish_reason));
 
 console.log("Использование токенов:", {
-  prompt: responseData?.usage?.prompt_tokens,
-  completion: responseData?.usage?.completion_tokens,
+  prompt: typeof responseData?.usage?.prompt_tokens === "number" ? responseData.usage.prompt_tokens : undefined,
+  completion: typeof responseData?.usage?.completion_tokens === "number" ? responseData.usage.completion_tokens : undefined,
 });
 
 console.log(
   "Ответ модели:",
   typeof answer === "string" && answer.trim()
-    ? answer
+    ? safeText(answer)
     : "Ответ модели отсутствует.",
 );
